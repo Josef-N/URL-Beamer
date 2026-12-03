@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXAggregateTarget section */
@@ -91,9 +91,9 @@
 		C72742021103A61986D07CC0 /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1D654D0C1C43EF502323C4B5 /* CoreGraphics.framework */; };
 		C7C5E3B3CDA52D1B813F0B99 /* include_juce_audio_processors_headless_ara.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1B8A5B06E1D0137AE3C97174 /* include_juce_audio_processors_headless_ara.cpp */; };
 		D08A2714B50A5428BAA97741 /* include_juce_audio_plugin_client_ARA.cpp in Sources */ = {isa = PBXBuildFile; fileRef = EF013938610D757616F4AE3A /* include_juce_audio_plugin_client_ARA.cpp */; };
-		D2E55C06307198FE00325073 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC54EF039DE6E74583E51FA5 /* Images.xcassets */; };
-		D2E55C07307198FE00325073 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C7FEAA5370EDCB626C111410 /* LaunchScreen.storyboard */; };
-		D2E55C08307198FE00325073 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7F1E3B66F104CC1DCF3CD03C /* AppIcon.icns */; };
+		D2F6FB5730BC66B000B8CF78 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DC54EF039DE6E74583E51FA5 /* Images.xcassets */; };
+		D2F6FB5830BC66B000B8CF78 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C7FEAA5370EDCB626C111410 /* LaunchScreen.storyboard */; };
+		D2F6FB5930BC66B000B8CF78 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7F1E3B66F104CC1DCF3CD03C /* AppIcon.icns */; };
 		D3FE7371FCCD830C7973362A /* include_juce_core.mm in Sources */ = {isa = PBXBuildFile; fileRef = 87FEBAAEC2443956C5256BA1 /* include_juce_core.mm */; };
 		DA895A2FBC2CC5399C9B6FE7 /* include_juce_audio_basics.mm in Sources */ = {isa = PBXBuildFile; fileRef = C87701B978B70B42CC78E082 /* include_juce_audio_basics.mm */; };
 		DB59171E789422909864C162 /* include_juce_graphics_libwebp_dsp_dec_sse41.c in Sources */ = {isa = PBXBuildFile; fileRef = 2F6DB5E7E7CA9AC6576E9710 /* include_juce_graphics_libwebp_dsp_dec_sse41.c */; };
@@ -117,42 +117,42 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		D2E55C09307198FF00325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5A30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA603767B9B9FCE167DA69E7;
 			remoteInfo = "URL Beamer - Shared Code";
 		};
-		D2E55C0A307198FF00325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5B30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = FF65B1DA92F7ADFDFF00DA3F;
 			remoteInfo = "URL Beamer - AUv3 AppExtension";
 		};
-		D2E55C0B307198FF00325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5C30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = EA603767B9B9FCE167DA69E7;
 			remoteInfo = "URL Beamer - Shared Code";
 		};
-		D2E55C0C3071990000325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5D30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = FF65B1DA92F7ADFDFF00DA3F;
 			remoteInfo = "URL Beamer - AUv3 AppExtension";
 		};
-		D2E55C0D3071990000325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5E30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 6BD0646496909CAEA434BD44;
 			remoteInfo = "URL Beamer - Standalone Plugin";
 		};
-		D2E55C0E3071990000325073 /* PBXContainerItemProxy */ = {
+		D2F6FB5F30BC66B100B8CF78 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E60CAFEB343C0F3723608EEA /* Project object */;
 			proxyType = 1;
@@ -555,12 +555,11 @@
 		E60CAFEB343C0F3723608EEA /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
-				LastUpgradeCheck = 1340;
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2710;
 				ORGANIZATIONNAME = "Josef Novotny";
 				TargetAttributes = {
 					6BD0646496909CAEA434BD44 = {
-						DevelopmentTeam = 9X9A75MJUP;
-						ProvisioningStyle = Manual;
 						SystemCapabilities = {
 							com.apple.ApplicationGroups.iOS = {
 								enabled = 1;
@@ -631,8 +630,6 @@
 						};
 					};
 					FF65B1DA92F7ADFDFF00DA3F = {
-						DevelopmentTeam = 9X9A75MJUP;
-						ProvisioningStyle = Manual;
 						SystemCapabilities = {
 							com.apple.ApplicationGroups.iOS = {
 								enabled = 1;
@@ -657,7 +654,7 @@
 				};
 			};
 			buildConfigurationList = DAC9EFB7FD4F69E71267C7DB /* Build configuration list for PBXProject "URL Beamer" */;
-			compatibilityVersion = "Xcode 3.2";
+			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -681,9 +678,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D2E55C06307198FE00325073 /* Images.xcassets in Resources */,
-				D2E55C07307198FE00325073 /* LaunchScreen.storyboard in Resources */,
-				D2E55C08307198FE00325073 /* AppIcon.icns in Resources */,
+				D2F6FB5730BC66B000B8CF78 /* Images.xcassets in Resources */,
+				D2F6FB5830BC66B000B8CF78 /* LaunchScreen.storyboard in Resources */,
+				D2F6FB5930BC66B000B8CF78 /* AppIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -775,32 +772,32 @@
 		2D1E43B0810F44245788EB2E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EA603767B9B9FCE167DA69E7 /* URL Beamer - Shared Code */;
-			targetProxy = D2E55C09307198FF00325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5A30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 		4F082FBBD6EDB14224097B42 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EA603767B9B9FCE167DA69E7 /* URL Beamer - Shared Code */;
-			targetProxy = D2E55C0E3071990000325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5F30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 		6712F70B50B4E7786E5BA614 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FF65B1DA92F7ADFDFF00DA3F /* URL Beamer - AUv3 AppExtension */;
-			targetProxy = D2E55C0A307198FF00325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5B30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 		BA0C86105E965A0397E7511D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 6BD0646496909CAEA434BD44 /* URL Beamer - Standalone Plugin */;
-			targetProxy = D2E55C0D3071990000325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5E30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 		E5080F09080E34FD838724B2 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = FF65B1DA92F7ADFDFF00DA3F /* URL Beamer - AUv3 AppExtension */;
-			targetProxy = D2E55C0C3071990000325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5D30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 		F3F148D75CFEC6570F99121C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = EA603767B9B9FCE167DA69E7 /* URL Beamer - Shared Code */;
-			targetProxy = D2E55C0B307198FF00325073 /* PBXContainerItemProxy */;
+			targetProxy = D2F6FB5C30BC66B100B8CF78 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -817,6 +814,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_POSTPROCESSING = NO;
 				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -824,7 +822,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEBUG=1",
 					"DEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -846,10 +844,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -874,9 +880,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -901,13 +907,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -938,23 +943,21 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				CODE_SIGN_ENTITLEMENTS = Standalone_Plugin.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = NO;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 9X9A75MJUP;
+				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_NDEBUG=1",
 					"NDEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -976,10 +979,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1004,9 +1015,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1031,13 +1042,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -1059,7 +1069,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.JosefNovotny.URLBeamer;
 				PRODUCT_NAME = "URL Beamer";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "URLBeamer Distribution";
 				STRIP_INSTALLED_PRODUCT = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -1082,6 +1091,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_POSTPROCESSING = NO;
 				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -1089,7 +1099,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEBUG=1",
 					"DEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1111,10 +1121,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1139,9 +1157,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1166,13 +1184,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 					"JUCE_SHARED_CODE=1",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
@@ -1221,7 +1238,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_NDEBUG=1",
 					"NDEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1243,10 +1260,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1271,9 +1296,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1298,13 +1323,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 					"JUCE_SHARED_CODE=1",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
@@ -1342,21 +1366,20 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				CODE_SIGN_ENTITLEMENTS = Standalone_Plugin.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_POSTPROCESSING = NO;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 9X9A75MJUP;
+				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEBUG=1",
 					"DEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1378,10 +1401,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1406,9 +1437,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1433,13 +1464,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -1460,7 +1490,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.JosefNovotny.URLBeamer;
 				PRODUCT_NAME = "URL Beamer";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "URLBeamer Distribution";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -1478,21 +1507,20 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				CODE_SIGN_ENTITLEMENTS = AUv3_AppExtension.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEPLOYMENT_POSTPROCESSING = NO;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 9X9A75MJUP;
+				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_DEBUG=1",
 					"DEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1514,10 +1542,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1542,9 +1578,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1569,13 +1605,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -1596,7 +1631,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.JosefNovotny.URLBeamer.URLBeamerAUv3;
 				PRODUCT_NAME = "URL Beamer";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "URL Beamer AUv3 Dist";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -1627,7 +1661,7 @@
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_NDEBUG=1",
 					"NDEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1649,10 +1683,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1677,9 +1719,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1704,13 +1746,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -1739,6 +1780,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
@@ -1752,15 +1794,18 @@
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = c11;
 				GCC_INLINES_ARE_PRIVATE_EXTERN = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1780,6 +1825,7 @@
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "URL Beamer";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				WARNING_CFLAGS = "-Wreorder";
 				ZERO_LINK = NO;
@@ -1790,6 +1836,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
@@ -1803,15 +1850,18 @@
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = c11;
 				GCC_INLINES_ARE_PRIVATE_EXTERN = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1830,6 +1880,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15;
 				PRODUCT_NAME = "URL Beamer";
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				WARNING_CFLAGS = "-Wreorder";
 				ZERO_LINK = NO;
@@ -1844,23 +1895,21 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				CODE_SIGN_ENTITLEMENTS = AUv3_AppExtension.entitlements;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CONFIGURATION_BUILD_DIR = "$(PROJECT_DIR)/build/$(CONFIGURATION)";
 				COPY_PHASE_STRIP = NO;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = NO;
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = 9X9A75MJUP;
+				DEVELOPMENT_TEAM = 9X9A75MJUP;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = YES;
 				GCC_OPTIMIZATION_LEVEL = 3;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"_NDEBUG=1",
 					"NDEBUG=1",
-					"JUCE_PROJUCER_VERSION=0x90003",
+					"JUCE_PROJUCER_VERSION=0x90006",
 					"JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
 					"JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -1882,10 +1931,18 @@
 					"JUCE_USE_ANDROID_OBOE=0",
 					"JUCE_USE_FLAC=0",
 					"JUCE_USE_OGGVORBIS=0",
+					"JUCE_USE_OPUS=0",
+					"JUCE_USE_MP3AUDIOFORMAT=0",
 					"JUCE_USE_WINDOWS_MEDIA_FORMAT=0",
 					"JUCE_VST3_CAN_REPLACE_VST2=0",
+					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
+					"JUCE_PLUGINHOST_VST=0",
+					"JUCE_PLUGINHOST_VST3=0",
+					"JUCE_PLUGINHOST_AU=0",
+					"JUCE_PLUGINHOST_LADSPA=0",
 					"JUCE_PLUGINHOST_LV2=0",
 					"JUCE_PLUGINHOST_ARA=0",
+					"JUCE_CUSTOM_VST3_SDK=0",
 					"JUCE_STRICT_REFCOUNTEDPOINTER=1",
 					"JUCE_WEB_BROWSER=0",
 					"JucePlugin_Build_VST=0",
@@ -1910,9 +1967,9 @@
 					"JucePlugin_ProducesMidiOutput=1",
 					"JucePlugin_IsMidiEffect=0",
 					"JucePlugin_EditorRequiresKeyboardFocus=0",
-					"JucePlugin_Version=1.0.6",
-					"JucePlugin_VersionCode=0x10006",
-					"JucePlugin_VersionString=\\\"1.0.6\\\"",
+					"JucePlugin_Version=1.0.7",
+					"JucePlugin_VersionCode=0x10007",
+					"JucePlugin_VersionString=\\\"1.0.7\\\"",
 					"JucePlugin_VSTUniqueID=JucePlugin_PluginCode",
 					"JucePlugin_VSTCategory=kPlugCategSynth",
 					"JucePlugin_LV2PluginClass=InstrumentPlugin",
@@ -1937,13 +1994,12 @@
 					"JucePlugin_ARAContentTypes=0",
 					"JucePlugin_ARATransformationFlags=0",
 					"JucePlugin_ARAFactoryID=\\\"com.JosefNovotny.URLBeamer.factory\\\"",
-					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.6\\\"",
+					"JucePlugin_ARADocumentArchiveID=\\\"com.JosefNovotny.URLBeamer.aradocumentarchive.1.0.7\\\"",
 					"JucePlugin_ARACompatibleArchiveIDs=\\\"\\\"",
 					"JUCE_STANDALONE_APPLICATION=JucePlugin_Build_Standalone",
-					"JUCE_STANDALONE_FILTER_WINDOW_USE_KIOSK_MODE=0",
 					"JUCER_XCODE_IPHONE_5BC26AE3=1",
-					"JUCE_APP_VERSION=1.0.6",
-					"JUCE_APP_VERSION_HEX=0x10006",
+					"JUCE_APP_VERSION=1.0.7",
+					"JUCE_APP_VERSION_HEX=0x10007",
 				);
 				GCC_VERSION = com.apple.compilers.llvm.clang.1_0;
 				HEADER_SEARCH_PATHS = (
@@ -1965,7 +2021,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = com.JosefNovotny.URLBeamer.URLBeamerAUv3;
 				PRODUCT_NAME = "URL Beamer";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "URL Beamer AUv3 Dist";
 				STRIP_INSTALLED_PRODUCT = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;

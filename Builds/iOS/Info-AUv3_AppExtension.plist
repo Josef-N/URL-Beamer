@@ -44,7 +44,7 @@
     <key>CFBundleSignature</key>
     <string>????</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.6</string>
+    <string>1.0.7</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>NSHumanReadableCopyright</key>
@@ -61,8 +61,6 @@
       <string>com.apple.AudioUnit-UI</string>
       <key>NSExtensionAttributes</key>
       <dict>
-        <key>AudioComponentBundle</key>
-        <string></string>
         <key>AudioComponents</key>
         <array>
           <dict>
@@ -79,7 +77,7 @@
             <key>subtype</key>
             <string>Beam</string>
             <key>version</key>
-            <integer>65542</integer>
+            <integer>65543</integer>
             <key>sandboxSafe</key>
             <true/>
             <key>tags</key>
