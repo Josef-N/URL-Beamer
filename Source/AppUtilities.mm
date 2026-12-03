@@ -113,12 +113,225 @@ juce::File getAppGroupDirectory()
 
 //==============================================================================
 //==============================================================================
-// Detecting iPad (vs. iPhone)
-
-bool isRunningOnIPad()
+// Local view geometry, independent of the device's full display.
+IOSLayoutContext getIOSLayoutContext (juce::Component& component)
 {
-    return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
+    IOSLayoutContext result;
+    auto* peer = component.getPeer();
+    if (peer == nullptr) return result;
+    auto* view = (UIView*) peer->getNativeHandle();
+    if (view == nil) return result;
+    result.isIPad = view.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad;
+    const auto area = peer->getAreaCoveredBy (component);
+    if (view.window == nil || area.isEmpty() || ! component.isShowing()) return result;
+
+    // getAreaCoveredBy is in native peer units, including JUCE's scale factor.
+    const auto safe = view.safeAreaLayoutGuide.layoutFrame;
+    const auto scaleX = (double) component.getWidth() / area.getWidth();
+    const auto scaleY = (double) component.getHeight() / area.getHeight();
+    const auto inset = [] (double distance, double scale, int extent)
+    {
+        return juce::jlimit (0, extent, (int) std::ceil (juce::jmax (0.0, distance) * scale));
+    };
+    result.safeInsets = juce::BorderSize<int> (
+        inset (CGRectGetMinY (safe) - area.getY(), scaleY, component.getHeight()),
+        inset (CGRectGetMinX (safe) - area.getX(), scaleX, component.getWidth()),
+        inset (area.getBottom() - CGRectGetMaxY (safe), scaleY, component.getHeight()),
+        inset (area.getRight() - CGRectGetMaxX (safe), scaleX, component.getWidth()));
+    
+    result.available = true;
+    return result;
 }
+
+ContentLayoutMetrics getContentLayoutMetrics (juce::Component& component)
+{
+    const auto context = getIOSLayoutContext (component);
+    const auto safe = context.safeInsets;
+    const bool standalone = juce::JUCEApplicationBase::isStandaloneApp();
+    const bool portrait = component.getHeight() > component.getWidth();
+    ContentLayoutMetrics result;
+    result.topInset = safe.getTop();
+    result.bottomInset = safe.getBottom();
+	// Plugin: use width-based margins with safe area protection (for wide layouts only).
+    if (! standalone)
+    {
+        if (component.getWidth() > 560)
+        {
+            result.leftMargin  = juce::jmax (64, safe.getLeft());
+            result.rightMargin = juce::jmax (64, safe.getRight());
+        }
+        else
+        {
+            result.leftMargin  = 8;
+            result.rightMargin = 8;
+        }
+        return result;
+    }
+    // Standalone
+    // The closed Duo's portrait-sized window is wider than a conventional iPhone.
+    // Use window geometry rather than identifying a particular device model.
+    result.compactWidePhonePortrait = standalone && ! context.isIPad && portrait
+                                   && component.getWidth() >= 450
+                                   && component.getWidth() < 560;
+    int designMargin = 8;
+    if (context.isIPad)   // iPad
+    {
+        result.topInset = juce::jmax (76, result.topInset);
+        result.topPadding = 6;
+        designMargin = portrait ? 8 : 64;
+    }
+    else                  // iPhone
+    {
+        result.topPadding = portrait && ! result.compactWidePhonePortrait ? 8 : 30;
+    }
+    result.leftMargin = safe.getLeft() + designMargin;
+    result.rightMargin = safe.getRight() + designMargin;
+    if (! context.isIPad && ! portrait)
+    {
+        // Intentional visual centring, separate from each edge's required protection.
+        const int balanceLeft = juce::jmax (0, safe.getRight() - safe.getLeft());
+        const int balanceRight = juce::jmax (0, safe.getLeft() - safe.getRight());
+        result.leftMargin += balanceLeft;
+        result.rightMargin += balanceRight;
+    }
+    return result;
+}
+
+@interface URLBeamerLayoutProbe : UIView
+{
+@public
+    std::function<void()> layoutChanged;
+}
+@end
+
+@implementation URLBeamerLayoutProbe
+- (void)safeAreaInsetsDidChange
+{
+    [super safeAreaInsetsDidChange];
+    if (layoutChanged) layoutChanged();
+}
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    if (layoutChanged) layoutChanged();
+}
+- (void)didMoveToWindow
+{
+    [super didMoveToWindow];
+    if (layoutChanged) layoutChanged();
+}
+@end
+
+struct IOSLayoutObserver::Impl : private juce::ComponentListener, private juce::AsyncUpdater
+{
+    Impl (juce::Component& owner, std::function<void()> callback)
+        : component (owner), onChange (std::move (callback))
+    {
+        probe = [[URLBeamerLayoutProbe alloc] initWithFrame:CGRectZero];
+        probe.userInteractionEnabled = NO;
+        probe.isAccessibilityElement = NO;
+        probe.accessibilityElementsHidden = YES;
+        probe.backgroundColor = UIColor.clearColor;
+        probe.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        probe->layoutChanged = [this] { triggerAsyncUpdate(); };
+        component.addComponentListener (this);
+        attach();
+    }
+
+    ~Impl() override
+    {
+        component.removeComponentListener (this);
+        probe->layoutChanged = {};
+        [probe removeFromSuperview];
+        [probe release];
+        cancelPendingUpdate();
+    }
+
+    void attach()
+    {
+        auto* peer = component.getPeer();
+        auto* view = peer != nullptr ? (UIView*) peer->getNativeHandle() : nil;
+        if (probe.superview != view)
+        {
+            [probe removeFromSuperview];
+            if (view != nil)
+            {
+                probe.frame = view.bounds;
+                [view addSubview:probe];
+            }
+        }
+        triggerAsyncUpdate();
+    }
+
+    void componentParentHierarchyChanged (juce::Component&) override { attach(); }
+    void componentVisibilityChanged (juce::Component&) override { attach(); }
+    void componentMovedOrResized (juce::Component&, bool, bool) override { attach(); }
+    void handleAsyncUpdate() override { if (onChange) onChange(); }
+
+    juce::Component& component;
+    std::function<void()> onChange;
+    URLBeamerLayoutProbe* probe = nil;
+};
+
+IOSLayoutObserver::IOSLayoutObserver (juce::Component& component, std::function<void()> callback)
+    : impl (std::make_unique<Impl> (component, std::move (callback))) {}
+
+IOSLayoutObserver::~IOSLayoutObserver() = default;
+//==============================================================================
+// Track the editor that had focus when iOS dismissed the keyboard. This avoids
+// restarting input on ordinary taps, including when a hardware keyboard is used.
+static juce::Component::SafePointer<juce::TextEditor> dismissedKeyboardEditor;
+
+void observeIOSKeyboardDismissal()
+{
+    static const bool observing = [] {
+        auto* center = [NSNotificationCenter defaultCenter];
+        [center addObserverForName: UIKeyboardWillHideNotification object: nil
+                             queue: [NSOperationQueue mainQueue]
+                        usingBlock: ^(NSNotification*) {
+            dismissedKeyboardEditor = dynamic_cast<juce::TextEditor*> (juce::Component::getCurrentlyFocusedComponent());
+            if (dismissedKeyboardEditor != nullptr)
+                hideIOSMenuNative();
+        }];
+        [center addObserverForName: UIKeyboardWillShowNotification object: nil
+                             queue: [NSOperationQueue mainQueue]
+                        usingBlock: ^(NSNotification*) {
+            dismissedKeyboardEditor = nullptr;
+        }];
+        return true;
+    }();
+    juce::ignoreUnused (observing);
+}
+
+bool reopenIOSKeyboardIfDismissed (juce::TextEditor& editor)
+{
+    if (dismissedKeyboardEditor.getComponent() != &editor
+        || ! editor.hasKeyboardFocus (false) || ! editor.isTextInputActive())
+        return false;
+
+    auto* peer = editor.getPeer();
+    auto* view = peer != nullptr ? (UIView*) peer->getNativeHandle() : nil;
+    if (view == nil || view.window == nil)
+        return false;
+
+    // JUCE installs its UITextInput as a direct subview of the peer's UIView.
+    Class inputClass = NSClassFromString (@"JuceTextView");
+    if (inputClass == Nil)
+        return false;
+
+    for (UIView* input in view.subviews)
+    {
+        if ([input isKindOfClass: inputClass])
+        {
+            dismissedKeyboardEditor = nullptr;
+            if ([input isFirstResponder])
+                [input resignFirstResponder];
+            return [input becomeFirstResponder];
+        }
+    }
+    return false;
+}
+
 //==============================================================================
 // Auto scroll
 int getIOSKeyboardOverlap (juce::Component& component, int clearance)
@@ -135,11 +348,13 @@ int getIOSKeyboardOverlap (juce::Component& component, int clearance)
             if (keyboardHeight <= view.safeAreaInsets.bottom + 1.0)
                 return 0;
             const auto componentBounds = peer->getAreaCoveredBy (component);
+            if (componentBounds.isEmpty() || view.window == nil) return 0;
             const auto componentBottom = static_cast<float> (componentBounds.getBottom());
             auto keyboardTop = static_cast<float> (CGRectGetMinY (keyboardFrame));
 
-            const auto overlap = componentBottom + static_cast<float> (clearance) - keyboardTop;
-            return overlap > 0.0f ? juce::roundToInt (overlap) : 0;
+            const auto scaleY = (float) component.getHeight() / componentBounds.getHeight();
+            const auto overlap = (componentBottom - keyboardTop) * scaleY + static_cast<float> (clearance);
+            return overlap > 0.0f ? (int) std::ceil (overlap) : 0;
         }
     }
     return 0;

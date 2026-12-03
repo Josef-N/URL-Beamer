@@ -25,6 +25,12 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
+    void refreshFocusedEditor()
+    {
+        for (auto* editor : allEditors)
+            if (editor->hasKeyboardFocus (true)) scrollEditorAboveKeyboard (*editor);
+    }
+
     juce::Viewport scrollView;
     juce::Component contentArea;
 
@@ -41,6 +47,7 @@ public:
     std::function<void()> onNoteButtonClick;
 
     std::array<juce::TextEditor*, 16> allEditors;
+    TextEditorDragDirection textEditorDragDirection;
 
     void mouseDown (const juce::MouseEvent& e) override;
     void mouseUp (const juce::MouseEvent& event) override;
@@ -60,8 +67,6 @@ private:
     juce::TextEditor* lastAutoScrollEditor = nullptr;
     bool keyboardReserveCheckScheduled = false;
     
-    bool lastPortrait = true;
-	bool orientationInitialised = false;
     
     int baseContentHeight = 0;
     int keyboardScrollReserve = 0;
@@ -273,6 +278,7 @@ private:
 
     juce::Slider ColorSlider, midiNoteSlider, ChannelSlider, InNoteSlider, InChannelSlider;
     juce::TextEditor ColorText, midiNoteText, ChannelText, InNoteText, InChannelText;
+    TextEditorDragDirection textEditorDragDirection;
     
     juce::Label messageLabel, ColorLabel, DummyLabel, midiNoteLabel, ChannelLabel, OffsetLabel,
                 InInfoLabel, InChannelLabel, RangeLabel, lockedLabel, editLabel, MidiSendLabel, MidiThruLabel;
@@ -282,6 +288,7 @@ private:
 
     juce::File lastUsedFile;  // Tracks the last file used (saved or loaded)
 
+    std::uint64_t messageSequence = 0; // –> Safe Timer for messageLabel
     //==============================================================================
     // Processor-to-editor state synchronization
     std::uint32_t lastSeenStateRevision = 0;
@@ -328,6 +335,7 @@ private:
     void loadStateFromValueTree (const juce::ValueTree& state);
 
     //==============================================================================
+    std::unique_ptr<IOSLayoutObserver> layoutObserver;
     std::unique_ptr<TextEditorPopup> textEditorPopup;
     std::unique_ptr<CustomFileChooser> fileChooser;
 
@@ -337,8 +345,6 @@ private:
     juce::Component::SafePointer<juce::TextEditor> lastAutoScrollEditor;
 	bool keyboardReserveCheckScheduled = false;
 	
-	bool lastPortrait = true;
-	bool orientationInitialised = false;
 	
 	int baseContentHeight = 0;
 	int keyboardScrollReserve = 0;

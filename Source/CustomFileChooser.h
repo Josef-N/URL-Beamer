@@ -14,6 +14,7 @@ public:
                        const juce::String& filePattern)
         : directory (initialDirectory), pattern (filePattern)
     {  
+        observeIOSKeyboardDismissal();
         setOpaque (true);
         setWantsKeyboardFocus (true);
         
@@ -53,6 +54,7 @@ public:
         fileNameEditor.setFont (juce::Font (juce::FontOptions().withPointHeight(18.0f)));
         fileNameEditor.onReturnKey = [this] { fileNameEditor.giveAwayKeyboardFocus(); };
 		fileNameEditor.onFocusLost = [] { hideIOSMenuNative(); };
+		fileNameEditor.addMouseListener (&textEditorDragDirection, false);
 		fileNameEditor.addMouseListener (this, false);  // Register mouseUp as MouseListener
 		fileNameEditor.onTextChange = [] { hideIOSMenuNative(); };
 		addAndMakeVisible (fileNameEditor);
@@ -107,141 +109,67 @@ public:
         g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
     }
     
-	void resized() override
-	{
-		const bool isStandalone = juce::JUCEApplicationBase::isStandaloneApp();
-		const bool portrait = getHeight() > getWidth();
-	
-		auto titleTop = 8;   // Default for Plugin
-		auto border = 8;
-		auto bottomMargin = 8;
-	
-		constexpr int titleHeight = 22;
-		constexpr int spacing = 2;
-		constexpr int buttonHeight = 40;
-		constexpr int rightButtonWidth = 60;
-		constexpr int extraBottomPadding = 14;
-	
-		const auto* display = juce::Desktop::getInstance().getDisplays()
-								  .getDisplayForRect (getScreenBounds());
-		// Standalone:
-		if (isStandalone) {
-			if (display != nullptr) {
-				const auto safeInsets = display->safeAreaInsets;
-				bottomMargin = safeInsets.getBottom() + extraBottomPadding;
-				// iPad
-				if (isRunningOnIPad()) {
-					// Align selectDirectory with button1 in the main editor.
-					const auto protectedTop = juce::jmax (76, safeInsets.getTop());
-					const auto selectDirectoryTop = protectedTop + 6;
-					titleTop = selectDirectoryTop - titleHeight;
-					border = portrait ? 8 : 64;  // Portrait : Landscape
-				// iPhone
-				} else if (portrait) {    // Portrait
-					// Align titleLabel with button1 in the main editor.
-					titleTop = safeInsets.getTop() + 8;
-					border = 8;
-				} else {                  // Landscape
-					// Keep the existing top position in iPhone landscape.
-					const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-					titleTop = 8;
-					border = horizontalSafeInset + 8;
-			}	}
-			else {		// Fallback: Use fixed safe margins if no display information is available.
-				juce::Logger::writeToLog ("CustomFileChooser: no display found for screen bounds");
-				if (isRunningOnIPad()) {        // iPad
-					titleTop = 60;
-					border = portrait ? 8 : 64;
-					bottomMargin = 28;
-				} else if (portrait) {          // iPhone / portrait
-					titleTop = 64;
-					border = 8;
-					bottomMargin = 42;
-				} else {                        // iPhone / landscape
-					titleTop = 8;
-					border = 64;
-					bottomMargin = 28;
-		}	}	}
-		// Plugin – iPhone:
-		else if (! isRunningOnIPad()) {
-			// Reapply layout after iOS has updated the safe-area insets.
-			if (getWidth() > 0 && getHeight() > 0) {
-				if (! orientationInitialised) {
-					lastPortrait = portrait;
-					orientationInitialised = true;
-				}
-				else if (portrait != lastPortrait) {
-					lastPortrait = portrait;
-					juce::Timer::callAfterDelay (100, 
-						[safe = juce::Component::SafePointer<CustomFileChooser> (this)] {
-							if (safe != nullptr) safe->resized(); });
-			}	}
-			// iPhone / landscape
-			if (! portrait) {
-				if (display != nullptr) {
-					const auto safeInsets = display->safeAreaInsets;
-					const auto pluginBounds = getScreenBounds();
-					const auto displayBounds = display->logicalBounds;
-					constexpr int edgeTolerance = 2;
-		
-					const bool usesFullDisplayWidth =
-						   std::abs (pluginBounds.getX() - displayBounds.getX()) <= edgeTolerance
-						&& std::abs (pluginBounds.getRight() - displayBounds.getRight()) <= edgeTolerance;
-		
-					if (usesFullDisplayWidth) {       // Plugin in GarageBand or Audiobus ...
-						const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-						border = horizontalSafeInset + 8;
-					}
-					else if (getWidth() > 560) {      // Wide plugin, but not full display width.
-						border = 64;
-				}	}
-				else if (getWidth() > 560) {          // Fallback if display information is unavailable.
-					border = 64;
-		}	}	}
-		else if (getWidth() > 560) {
-			border = 64;
-		}   // Otherwise: defaults for plugin (top, border = 8), iPhone – portrait & iPad
-	
-		const auto contentWidth = getWidth() - 2 * border;
-		const auto bottomButtonsWidth = (contentWidth - 3 * spacing) / 4;
-        
-		titleLabel.setBounds (border, titleTop, contentWidth, titleHeight);
-	
-		const auto upperRowY = titleLabel.getBottom();
-		selectDirectory.setBounds                                (border, upperRowY, bottomButtonsWidth, buttonHeight);
-		Cancel.setBounds           (getWidth() - border - rightButtonWidth, upperRowY, rightButtonWidth, buttonHeight);
-		Save.setBounds         (Cancel.getX() - spacing - rightButtonWidth, upperRowY, rightButtonWidth, buttonHeight);
-		CancelDelete.setBounds     (getWidth() - border - rightButtonWidth, upperRowY, rightButtonWidth, buttonHeight);
-		Delete.setBounds (CancelDelete.getX() - spacing - rightButtonWidth, upperRowY, rightButtonWidth, buttonHeight);
-	
-		if (isStandalone) {     // Standalone
-			const auto editorX = border + bottomButtonsWidth + spacing;
-			if (isSaveMode || DeleteMode) {
-				fileNameEditor.setBounds (editorX, upperRowY, 
-					contentWidth - bottomButtonsWidth - spacing - 2 * rightButtonWidth - 2 * spacing, buttonHeight);
-			} else {
-				fileNameEditor.setBounds (
-					editorX, upperRowY, contentWidth - bottomButtonsWidth - spacing, buttonHeight);
-			} 
-		} else {                // Plugin
-			if (isSaveMode || DeleteMode) {
-				fileNameEditor.setBounds (
-					border, upperRowY, contentWidth - 2 * rightButtonWidth - spacing, buttonHeight);
-			} else {
-				fileNameEditor.setBounds (border, upperRowY, contentWidth, buttonHeight);
-		}   }
-		const auto bottomButtonsY = getHeight() - bottomMargin - buttonHeight;
-		
-		saveButton  .setBounds (border,                            bottomButtonsY, bottomButtonsWidth, buttonHeight);
-		loadButton  .setBounds (saveButton.getRight()   + spacing, bottomButtonsY, bottomButtonsWidth, buttonHeight);
-		deleteButton.setBounds (loadButton.getRight()   + spacing, bottomButtonsY, bottomButtonsWidth, buttonHeight);
-		doneButton  .setBounds (deleteButton.getRight() + spacing, bottomButtonsY, bottomButtonsWidth, buttonHeight);
-	
-		const auto fileListTop = fileNameEditor.getBottom() + spacing;
-		const auto fileListBottom = bottomButtonsY - spacing;
-		fileList.setBounds (border, fileListTop, contentWidth, juce::jmax (0, fileListBottom - fileListTop));
-	}
-    
+    void resized() override
+    {
+        const bool standalone = juce::JUCEApplicationBase::isStandaloneApp();
+        const auto context = getIOSLayoutContext (*this);
+        const auto metrics = getContentLayoutMetrics (*this);
+        constexpr int titleHeight = 22;
+        constexpr int spacing = 2;
+        constexpr int buttonHeight = 40;
+        constexpr int actionWidth = 60;
+
+        const int safeTop = context.safeInsets.getTop();
+        const bool portrait = getHeight() > getWidth();
+        // Keep the tighter footer for very wide iPhone windows, not a device ID.
+        const bool widePhoneLandscape = standalone && ! context.isIPad && ! portrait
+                                     && getHeight() > 0
+                                     && (double) getWidth() / getHeight() >= 1.7;
+        const bool reduceBottomPadding = standalone && ! context.isIPad
+                                      && (! portrait || metrics.compactWidePhonePortrait);
+        const int bottomPadding = ! standalone ? 8
+                                : widePhoneLandscape ? 0
+                                : reduceBottomPadding ? 6 : 14;
+        const int effectiveBottomInset = widePhoneLandscape
+                                       ? juce::jmax (33, metrics.bottomInset)
+                                       : metrics.bottomInset;
+
+        // Keep the existing title alignment, including the iPad directory row.
+        const int titleTop = standalone && context.isIPad
+                           ? metrics.topInset + 6 - titleHeight
+                           : safeTop + (standalone && portrait ? metrics.topPadding : 8);
+        const int left = metrics.leftMargin;
+        const int width = juce::jmax (0, getWidth() - left - metrics.rightMargin);
+        const int right = left + width;
+        const int bottomButtonWidth = juce::jmax (0, (width - 3 * spacing) / 4);
+        const bool actions = isSaveMode || DeleteMode;
+        const int directorySpace = standalone ? bottomButtonWidth + spacing : 0;
+        const int actionsSpace = actions ? 2 * actionWidth + (standalone ? 2 : 1) * spacing : 0;
+
+        titleLabel.setBounds (left, juce::jmax (safeTop, titleTop), width, titleHeight);
+        const int headerY = titleLabel.getBottom();
+
+        // Single header row: directory, filename, and optional Save/Cancel actions.
+        selectDirectory.setBounds (left, headerY, bottomButtonWidth, buttonHeight);
+        Save.setBounds (right - 2 * actionWidth - spacing, headerY, actionWidth, buttonHeight);
+        Cancel.setBounds (right - actionWidth, headerY, actionWidth, buttonHeight);
+        Delete.setBounds (Save.getBounds());
+        CancelDelete.setBounds (Cancel.getBounds());
+        fileNameEditor.setBounds (left + directorySpace, headerY,
+                                  juce::jmax (0, width - directorySpace - actionsSpace), buttonHeight);
+
+        // Fixed footer. Only the file list scrolls; the keyboard may cover it.
+        const int footerY = juce::jmax (0, getHeight() - effectiveBottomInset
+                                         - bottomPadding - buttonHeight);
+        juce::TextButton* footer[] = { &saveButton, &loadButton, &deleteButton, &doneButton };
+        for (int index = 0; index < 4; ++index)
+            footer[index]->setBounds (left + index * (bottomButtonWidth + spacing),
+                                      footerY, bottomButtonWidth, buttonHeight);
+
+        const int listY = fileNameEditor.getBottom() + spacing;
+        fileList.setBounds (left, listY, width, juce::jmax (0, footerY - spacing - listY));
+    }
+
     // callback functions
     std::function<void (juce::File)> onFileSelected;
     std::function<void()> onDone;
@@ -269,6 +197,7 @@ private:
     // Components
     juce::Label titleLabel;
     juce::TextEditor fileNameEditor;
+    TextEditorDragDirection textEditorDragDirection;
     juce::ListBox fileList;
     juce::TextButton saveButton, loadButton, deleteButton, doneButton, 
                      Save, Cancel, Delete, CancelDelete, selectDirectory;
@@ -281,9 +210,6 @@ private:
     juce::Array<juce::File> files;
     
     // Helper methods
-    bool lastPortrait = true;
-	bool orientationInitialised = false;
-	
     bool isSaveMode = false; // Tracks current mode dynamically
     bool DeleteMode = false;
     
@@ -458,7 +384,9 @@ private:
 	{
 		if (auto* editor = dynamic_cast<juce::TextEditor*> (e.eventComponent))
 		{   
-			int clicks = e.getNumberOfClicks(); 
+			if (reopenIOSKeyboardIfDismissed (*editor))
+                    return;
+				int clicks = e.getNumberOfClicks(); 
 			if (clicks > 1)
 			{
 				juce::Timer::callAfterDelay (10, [this, editor]

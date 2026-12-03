@@ -24,6 +24,7 @@ TextEditorPopup::TextEditorPopup
 	scrollView.setScrollBarsShown (false, true);         // only vertical scroll
     contentArea.setWantsKeyboardFocus (true);
 
+    observeIOSKeyboardDismissal();
     auto setupTextEditor = [this](juce::TextEditor& editor)
 	{
         editor.setMultiLine (false);
@@ -39,9 +40,12 @@ TextEditorPopup::TextEditorPopup
 			lastScrollY = scrollView.getVerticalScrollBar().getCurrentRangeStart();
 			resized();
 		};
-        juce::Timer::callAfterDelay (50, [this, &editor] { editor.setScrollToShowCursor (true);
-                                                           editor.setCaretPosition (0); } );
-        editor.addMouseListener (this, false); // Register mouseDown + mouseUp as MouseListener
+        juce::Component::SafePointer<juce::TextEditor> safeEditor (&editor);
+		juce::Timer::callAfterDelay (50, [safeEditor] { if (safeEditor == nullptr) return;
+														safeEditor->setScrollToShowCursor (true);
+														safeEditor->setCaretPosition (0); });
+        editor.addMouseListener (&textEditorDragDirection, false);
+		editor.addMouseListener (this, false); // Register mouseDown + mouseUp as MouseListener
 		editor.onTextChange = []() { hideIOSMenuNative(); };
 	};
 	allEditors = {
@@ -151,118 +155,22 @@ void TextEditorPopup::resized()
 {	
     lastScrollY = scrollView.getViewPositionY(); // Capture current scroll position
 
-    auto top = 8;   // Default content padding for the plugin
-    auto border = 8;
-    int pinnedTopInset = 0;  // NON-scrolling inset (viewport pushed down)
-    int pinnedLeftInset = 0;
-    int pinnedRightInset = 0;
-    
-	const bool portrait = getHeight() > getWidth();
-	
-	const auto* display = juce::Desktop::getInstance().getDisplays()
-							  .getDisplayForRect (getScreenBounds());
-	// Standalone:
-	if (juce::JUCEApplicationBase::isStandaloneApp()) {
-		if (display != nullptr) {
-			const auto safeInsets = display->safeAreaInsets;
-            // iPad
-            if (isRunningOnIPad()) {
-                pinnedTopInset = 76; // For Stage Manager protection; no need for safeArea (= 0 or 10)
-                top = 6;  // Keep content padding small, because the big space is now "pinned"
-                border = portrait ? 8 : 64;  // Portrait : Landscape
-            } else {
-            // iPhone
-                if (portrait) {    // Portrait
-                    // Protect the notch or Dynamic Island without adding side insets.
-                    pinnedTopInset = safeInsets.getTop(); // iPhone12 = 47 / iPhone17 = 62
-                    top = 8;
-                    border = 8;
-                } else {           // Landscape
-                    // Protect the notch or Dynamic Island on either horizontal side (symmetrical)
-					const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-					pinnedTopInset = safeInsets.getTop();
-					// Keep the viewport full-width so the side margins remain scrollable.
-					pinnedLeftInset = 0;
-					pinnedRightInset = 0;
-					top = 30;
-					border = horizontalSafeInset + 8; // iPhone12: = 47+8=55 / iPhone17: = 62+8=70
-        }   }   }
-        else {      // Fallback: Use fixed safe margins if no display information is available.
-			juce::Logger::writeToLog ("TextEditorPopup: no display found for screen bounds");
-			if (isRunningOnIPad()) {        // iPad
-				pinnedTopInset = 76;
-				top = 6;
-				border = portrait ? 8 : 64;
-			} else if (portrait) {          // iPhone / portrait
-				pinnedTopInset = 64;
-				top = 8;
-				border = 8;
-			} else {                        // iPhone / landscape
-				pinnedTopInset = 0;
-				top = 30;
-				border = 64;
-	}	}	}
-	// Plugin – iPhone:
-	else if (! isRunningOnIPad()) {
-		// Reapply the layout shortly after an orientation change,
-		// because iOS may update the safe-area insets slightly later.
-		if (getWidth() > 0 && getHeight() > 0) {
-			if (! orientationInitialised) {
-				lastPortrait = portrait;
-				orientationInitialised = true;
-			}
-			else if (portrait != lastPortrait) {
-				lastPortrait = portrait;
-				juce::Timer::callAfterDelay (100, [safe = juce::Component::SafePointer<TextEditorPopup> (this)] {
-						if (safe != nullptr) safe->resized(); });
-		}	}
-		// iPhone / landscape
-		if (! portrait) {
-			if (display != nullptr) {
-				const auto safeInsets = display->safeAreaInsets;
-				const auto pluginBounds = getScreenBounds();
-				const auto displayBounds = display->logicalBounds;
-				constexpr int edgeTolerance = 2;
-	
-				const bool usesFullDisplayWidth =
-					   std::abs (pluginBounds.getX() - displayBounds.getX()) <= edgeTolerance
-					&& std::abs (pluginBounds.getRight() - displayBounds.getRight()) <= edgeTolerance;
-	
-				if (usesFullDisplayWidth) {
-					// Plugin spans the full display width, e.g. GarageBand or Audiobus.
-					const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-					top = 8;
-					border = horizontalSafeInset + 8;
-				}
-				else if (getWidth() > 560) {     // Wide plugin, but not full display width.
-					top = 8;
-					border = 64;
-		    }	}
-			else if (getWidth() > 560) {         // Fallback if display information is unavailable.
-				top = 8;
-				border = 64;
-	}	}	}
-	// Plugin – iPad:
-	else if (getWidth() > 560) {    // Wide plugin layout
-		top = 8;
-		border = 64;
-	}   // Otherwise: defaults for plugin (top, border = 8), iPhone – portrait & iPad
-
+    const auto metrics = getContentLayoutMetrics (*this);
+    const auto top = metrics.topPadding;
+    const auto border = metrics.leftMargin;
+    const auto rightBorder = metrics.rightMargin;
     auto viewportBounds = getLocalBounds();
-    // IMPORTANT: apply pinned top inset to the viewport so it doesn't scroll away
-    viewportBounds.removeFromTop (pinnedTopInset);
-    viewportBounds.removeFromLeft (pinnedLeftInset);
-    viewportBounds.removeFromRight (pinnedRightInset);
-
+    viewportBounds.removeFromTop (metrics.topInset);
+    viewportBounds.removeFromBottom (metrics.bottomInset);
     scrollView.setBounds (viewportBounds);
     const auto contentWidth = scrollView.getWidth();
 
     auto gap = 10;
-    auto textHeight = 30;  // Editor: 22
+    auto textHeight   = 30;  // Editor: 22
     auto buttonHeight = 44;
     auto rightButtonW = 50;
-    auto oneRowWidth =   contentWidth - (2 * border     + gap + rightButtonW);       // 1 button row
-    auto twoRowsWidth = (contentWidth - (2 * border + 2 * gap + rightButtonW)) / 2;  // 2 button rows
+    auto oneRowWidth  = juce::jmax (0, contentWidth - (border + rightBorder + gap + rightButtonW)); // 1 button row
+    auto twoRowsWidth = juce::jmax (0, (oneRowWidth - gap) / 2);                                    // 2 button rows
     auto xPosRow2 = twoRowsWidth + border + gap;
 
     auto getWidthFor = [&] (juce::TextEditor* editor) -> int {
@@ -299,15 +207,15 @@ void TextEditorPopup::resized()
     Name8.setBounds (getXPosFor (&Name8, false), Name4.getY(), getWidthFor (&Name8), textHeight);
     text8.setBounds (getXPosFor (&text8, false), text4.getY(), getWidthFor (&text8), textHeight);
     
-    OK.setBounds         (contentWidth - border - rightButtonW, top, rightButtonW, buttonHeight);
+    OK.setBounds         (contentWidth - rightBorder - rightButtonW, top, rightButtonW, buttonHeight);
     Cancel.setBounds     (OK.getX(), OK.getBottom() + gap,           rightButtonW, buttonHeight);
     CancelText.setBounds (OK.getX(), Cancel.getY(),                  rightButtonW, buttonHeight);
     Note.setBounds       (OK.getX(), Name4.getY() + 16,              rightButtonW, buttonHeight);
     Color.setBounds      (OK.getX(), Note.getY()  - 54,              rightButtonW, buttonHeight);
     reset.setBounds      (border,    text4.getBottom() + 30,         60,           30);
 
-    Commit.setBounds     (border,    text4.getBottom() + gap, contentWidth -  2 * border,                     16);
-    resetLabel.setBounds (reset.getRight(), reset.getY() + 8, contentWidth - (2 * border + reset.getWidth()), 30);
+    Commit.setBounds     (border,    text4.getBottom() + gap, juce::jmax (0, contentWidth -  border - rightBorder),                     16);
+    resetLabel.setBounds (reset.getRight(), reset.getY() + 8, juce::jmax (0, contentWidth - (border + rightBorder + reset.getWidth())), 30);
 
     constexpr int bottomPadding = 8;            // final (variable) vertical extent
 	auto baseContentBottom = Commit.getBottom();
@@ -358,11 +266,11 @@ void TextEditorPopup::scrollEditorAboveKeyboard (juce::TextEditor& editor)
         const auto maxScrollY =
             juce::jmax (0, safeThis->contentArea.getHeight() - safeThis->scrollView.getHeight());
 
-        const auto newScrollY = editorOverlap > 0
-                ? juce::jlimit (0, maxScrollY, currentScrollY + editorOverlap)
-                : currentScrollY;
-
-        if (editorOverlap <= 0) return;
+        const auto editorTop = safeThis->scrollView.getLocalArea (safeEditor.getComponent(),
+                                                                   safeEditor->getLocalBounds()).getY();
+        const auto adjustment = editorTop < clearance ? editorTop - clearance : editorOverlap;
+        const auto newScrollY = juce::jlimit (0, maxScrollY, currentScrollY + adjustment);
+        if (newScrollY == currentScrollY) return;
 
         safeThis->scrollView.setViewPosition (0, newScrollY);
         safeThis->lastScrollY = newScrollY;
@@ -384,8 +292,6 @@ void TextEditorPopup::scheduleKeyboardReserveCheck()
             return;
         if (getIOSKeyboardOverlap (safeThis->scrollView, 0) == 0)
 		{
-			// The keyboard may have been dismissed without a focus change.
-//			hideIOSMenuNative();                                              // maybe not in TextEditorPopup ???
 			safeThis->keyboardScrollReserve = 0;
 			safeThis->lastAutoScrollEditor = nullptr;
 			safeThis->resized();
@@ -484,6 +390,7 @@ CallAppAudioProcessorEditor::CallAppAudioProcessorEditor (CallAppAudioProcessor&
                                                     CallAppAudioProcessorEditor::repaint(); };
     // Repaint Editor because: if opening another app via hyperlink and coming back, also other buttons are dirty
     
+    observeIOSKeyboardDismissal();
     auto setupSliderTextEditor = [this](juce::TextEditor& editor, std::function<void()> commitText)
 	{
 		editor.setVisible (false);
@@ -491,6 +398,7 @@ CallAppAudioProcessorEditor::CallAppAudioProcessorEditor (CallAppAudioProcessor&
 		editor.setMultiLine (false);
 		editor.setJustification (juce::Justification::centred);
 		editor.setSelectAllWhenFocused (true);
+		editor.addMouseListener (&textEditorDragDirection, false);
 		editor.addMouseListener (this, false);
 		editor.onTextChange = [] { hideIOSMenuNative(); };
 		editor.onReturnKey = [&editor] { editor.giveAwayKeyboardFocus(); };
@@ -528,7 +436,7 @@ CallAppAudioProcessorEditor::CallAppAudioProcessorEditor (CallAppAudioProcessor&
     TextColor.onClick = [this]() { updateButtonTextColor(); };
     TextColor.setToggleState (false, juce::dontSendNotification); // false = white (off)
     
-    scrollContent.addAndMakeVisible (DummyLabel);
+    scrollContent.addAndMakeVisible (DummyLabel); // Protect empty space to the right of TextColor
     DummyLabel.setVisible (false);
 
     scrollContent.addAndMakeVisible (colorRange);
@@ -769,14 +677,18 @@ CallAppAudioProcessorEditor::CallAppAudioProcessorEditor (CallAppAudioProcessor&
     InInfoLabel.setText (juce::CharPointer_UTF8 (
         "Receive: Midi Note# 1–8 \xe2\x9e\x9e Button 1–8"), juce::dontSendNotification);
     
+    layoutObserver = std::make_unique<IOSLayoutObserver> (*this, [this]
+    {
+        resized();
+        if (textEditorPopup) textEditorPopup->refreshFocusedEditor();
+        if (auto* focused = dynamic_cast<juce::TextEditor*> (juce::Component::getCurrentlyFocusedComponent()))
+            if (scrollContent.isParentOf (focused)) scrollEditorAboveKeyboard (*focused);
+    });
+
 	resized(); // Ensure immediate layout on load
 	
 	if (juce::JUCEApplicationBase::isStandaloneApp()) 
-	{	// Reapply the layout after the native iOS view has reported valid safe-area insets.
-		juce::Timer::callAfterDelay (100, [safe = SafePointer<CallAppAudioProcessorEditor> (this)]
-			{   if (safe != nullptr)
-					safe->resized();
-			});
+	{
 		// Load toggle from persistent settings into the global used by getAppGroupDirectory()
 		selectDirectoryToggleState = getStandaloneSelectDirectoryToggleState();
 		// Show alert first, then autoload from its callback
@@ -791,6 +703,7 @@ CallAppAudioProcessorEditor::CallAppAudioProcessorEditor (CallAppAudioProcessor&
 
 CallAppAudioProcessorEditor::~CallAppAudioProcessorEditor()
 {
+    layoutObserver.reset();
     audioProcessor.setEditorEventConsumerActive (false);
     stopTimer();
 }
@@ -850,12 +763,12 @@ void CallAppAudioProcessorEditor::showAlertWindow()
         .withIconType (juce::MessageBoxIconType::NoIcon)
         .withTitle ("URL Beamer")
         .withMessage (message)
-        .withButton ("OK")                          // index 0 (blue)
-        .withButton ("Don't show this again")       // index 1
+        .withButton ("OK", 0)                       // result 0 (blue)
+        .withButton ("Don't show this again", 1)    // result 1
         .withAssociatedComponent (this);
     SafePointer<CallAppAudioProcessorEditor> safeThis (this);
     
-    juce::NativeMessageBox::showAsync (options, [safeThis] (int result)
+    juce::NativeMessageBox::showForOptionsAsync (options, [safeThis] (int result)
     {
         if (safeThis == nullptr)
             return;
@@ -876,131 +789,39 @@ void CallAppAudioProcessorEditor::resized()
 {
     lastScrollY = scrollView.getViewPositionY(); // ← capture before layout
     
-    if (textEditorPopup)
-        textEditorPopup->setBounds (getLocalBounds());
-        
+    if (textEditorPopup) {
+        if (textEditorPopup->getBounds() != getLocalBounds())
+            textEditorPopup->setBounds (getLocalBounds());
+        else
+            textEditorPopup->resized();
+    }
     if (fileChooser != nullptr && fileChooser->isVisible()) {
-        fileChooser->setBounds (getLocalBounds());
+        if (fileChooser->getBounds() != getLocalBounds())
+            fileChooser->setBounds (getLocalBounds());
+        else
+            fileChooser->resized();
     }
     
     bool toggleState = ToggleRows.getToggleState(); // toggle state: on/off
     if   (toggleState == true) { buttonRows = 2; }
     else                       { buttonRows = 1; }
     
-    auto top = 8;   // Default for Plugin (content padding inside the viewport)
-	auto border = 8;
-	int pinnedTopInset = 0;  // Non-scrolling inset above the viewport
-	
-	const bool portrait = getHeight() > getWidth();
-	
-	const auto* display = juce::Desktop::getInstance().getDisplays()
-							  .getDisplayForRect (getScreenBounds());
-	// Standalone:
-	if (juce::JUCEApplicationBase::isStandaloneApp()) {
-		if (display != nullptr) {
-			const auto safeInsets = display->safeAreaInsets;
-#if 0       // #if 0: don't compile (no logs); reactivate logs: #if 1
-			juce::Logger::writeToLog ("safe area"
-				  " | top: "    + juce::String (safeInsets.getTop())    + " | left: "  + juce::String (safeInsets.getLeft())
-				+ " | bottom: " + juce::String (safeInsets.getBottom()) + " | right: " + juce::String (safeInsets.getRight())
-				+ " | size: "   + juce::String (getWidth()) + " x " + juce::String (getHeight())
-				+ " | " + (portrait ? "portrait" : "landscape"));
-#endif      // iPad
-			if (isRunningOnIPad()) {
-				pinnedTopInset = 76; // For Stage Manager protection; no need for safeArea (= 0 or 10)
-				top = 6;  // Keep content padding small, because the big space is now "pinned"
-				border = portrait ? 8 : 64;  // Portrait : Landscape
-			}
-			// iPhone
-			else if (portrait) {    // Portrait
-				// Protect the notch or Dynamic Island above the viewport.
-				pinnedTopInset = safeInsets.getTop(); // iPhone12 = 47 / iPhone17 = 62
-				top = 8;
-				border = 8;
-			} else {                // Landscape
-				// Keep both landscape margins symmetrical and scrollable.
-				const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-				pinnedTopInset = safeInsets.getTop();
-				top = 30;
-				border = horizontalSafeInset + 8; // iPhone12: = 47+8=55 / iPhone17: = 62+8=70
-		}   }
-		else {            // Fallback: Use fixed safe margins if no display information is available.
-			juce::Logger::writeToLog ("CallAppAudioProcessorEditor: no display found for screen bounds");
-			if (isRunningOnIPad()) {        // iPad
-				pinnedTopInset = 76;
-				top = 6;
-				border = portrait ? 8 : 64;
-			}
-			else if (portrait) {            // iPhone / portrait
-				pinnedTopInset = 64;
-				top = 8;
-				border = 8;
-			} else {                        // iPhone / landscape
-				pinnedTopInset = 0;
-				top = 30;
-				border = 64;
-	}   }   }
-	// Plugin – iPhone:
-	else if (! isRunningOnIPad()) {
-		// Reapply the layout shortly after an orientation change,
-		// because iOS may update the safe-area insets slightly later.
-		if (getWidth() > 0 && getHeight() > 0) {
-			if (! orientationInitialised) {
-				lastPortrait = portrait;
-				orientationInitialised = true;
-			}
-			else if (portrait != lastPortrait) {
-				lastPortrait = portrait;
-				juce::Timer::callAfterDelay (100, 
-				    [safe = juce::Component::SafePointer<CallAppAudioProcessorEditor> (this)] {
-						if (safe != nullptr) safe->resized(); });
-		}	}
-		// iPhone / landscape
-		if (! portrait) {
-			if (display != nullptr) {
-				const auto safeInsets = display->safeAreaInsets;
-				const auto pluginBounds = getScreenBounds();
-				const auto displayBounds = display->logicalBounds;
-				constexpr int edgeTolerance = 2;
-	
-				const bool usesFullDisplayWidth =
-					   std::abs (pluginBounds.getX() - displayBounds.getX()) <= edgeTolerance
-					&& std::abs (pluginBounds.getRight() - displayBounds.getRight()) <= edgeTolerance;
-	
-				if (usesFullDisplayWidth) {
-					// Plugin spans the full display width, e.g. GarageBand or Audiobus.
-					const auto horizontalSafeInset = juce::jmax (safeInsets.getLeft(), safeInsets.getRight());
-					top = 8;
-					border = horizontalSafeInset + 8;
-				}
-				else if (getWidth() > 560) {     // Wide plugin, but not full display width.
-					top = 8;
-					border = 64;
-		    }	}
-			else if (getWidth() > 560) {         // Fallback if display information is unavailable.
-				top = 8;                         // example: iPhone SE 4' (w = 568 pt)
-				border = 64;
-	}	}	}
-	// Plugin – iPad:
-	else if (getWidth() > 560) {    // Wide plugin layout
-		top = 8;
-		border = 64;
-	}   // Otherwise: defaults for plugin (top, border = 8), iPhone – portrait & iPad
-	
-	// Only the top inset is removed from the viewport.
-	// Horizontal safe areas remain scrollable content margins.
-	auto viewportBounds = getLocalBounds();
-	viewportBounds.removeFromTop (pinnedTopInset);
-	
-	scrollView.setBounds (viewportBounds);
-	const auto contentWidth = scrollView.getWidth();
+    const auto metrics = getContentLayoutMetrics (*this);
+    const auto top = metrics.topPadding;
+    const auto border = metrics.leftMargin;
+    const auto rightBorder = metrics.rightMargin;
+    auto viewportBounds = getLocalBounds();
+    viewportBounds.removeFromTop (metrics.topInset);
+    viewportBounds.removeFromBottom (metrics.bottomInset);
+    scrollView.setBounds (viewportBounds);
+    const auto contentWidth = scrollView.getWidth();
 
     auto gap = 10;
 	auto textHeight = 22;
     auto buttonHeight = 44;
 	auto rightButtonW = 50;
-	auto oneRowWidth =   getWidth() - (2 * border + gap + rightButtonW);          // 1 button row
-	auto twoRowsWidth = (getWidth() - (2 * border + 2 * gap + rightButtonW)) / 2; // 2 button rows
+	auto oneRowWidth  = juce::jmax (0, contentWidth - (border + rightBorder + gap + rightButtonW)); // 1 button row
+	auto twoRowsWidth = juce::jmax (0, (oneRowWidth - gap) / 2);                                    // 2 button rows
 	auto xPosRow2 = twoRowsWidth + border + gap;
 
     if (buttonRows == 1) { buttonWidth = oneRowWidth; }
@@ -1031,20 +852,20 @@ void CallAppAudioProcessorEditor::resized()
     Link8.setBounds   (xPosRow2, button4.getY(), buttonWidth, buttonHeight);
     
     
-    ColorLabel.setBounds  (border,         button4.getBottom() + 25,      twoRowsWidth - 36,  textHeight);
-    ColorSlider.setBounds (border,         ColorLabel.getBottom(),        oneRowWidth,        textHeight);    
-    ColorText.setBounds   (border + ColorSlider.getWidth() / 2 - 40, ColorLabel.getY(), 80,   textHeight);
-    TextColor.setBounds   (xPosRow2 + 40,  ColorLabel.getY(),             twoRowsWidth - 40,  textHeight);
-    DummyLabel.setBounds  (xPosRow2 + 160, ColorLabel.getY(),             twoRowsWidth - 160, textHeight);
-    colorRange.setBounds  (border,         ColorSlider.getBottom() + gap, 60,                 40);
-    RangeLabel.setBounds  (colorRange.getRight() + 4, colorRange.getY(),  oneRowWidth - colorRange.getWidth() - 4, 40);
+    ColorLabel.setBounds  (border,         button4.getBottom() + 25,      juce::jmax (0, twoRowsWidth - 36),  textHeight);
+    ColorSlider.setBounds (border,         ColorLabel.getBottom(),        oneRowWidth,                        textHeight);    
+    ColorText.setBounds   (border + ColorSlider.getWidth() / 2 - 40, ColorLabel.getY(), 80,                   textHeight);
+    TextColor.setBounds   (xPosRow2 + 40,  ColorLabel.getY(),             juce::jmax (0, twoRowsWidth - 40),  textHeight);
+    DummyLabel.setBounds  (xPosRow2 + 160, ColorLabel.getY(),             juce::jmax (0, twoRowsWidth - 160), textHeight);
+    colorRange.setBounds  (border,         ColorSlider.getBottom() + gap, 60,                                 40);
+    RangeLabel.setBounds  (colorRange.getRight() + 4, colorRange.getY(),  juce::jmax (0, oneRowWidth - colorRange.getWidth() - 4), 40);
 
-    midiNoteLabel.setBounds  (border,                      ColorLabel.getY(),    twoRowsWidth - 36,  textHeight);
-    midiNoteSlider.setBounds (border,                 midiNoteLabel.getBottom(), oneRowWidth,        textHeight);
+    midiNoteLabel.setBounds  (border,      ColorLabel.getY(),    juce::jmax (0,  twoRowsWidth - 36), textHeight);
+    midiNoteSlider.setBounds (border,      midiNoteLabel.getBottom(),            oneRowWidth,        textHeight);
     midiNoteText.setBounds   (border + midiNoteSlider.getWidth() / 2 - 40, midiNoteLabel.getY(), 80, textHeight);
     ChannelLabel.setBounds   (midiNoteText.getRight() + 1, midiNoteLabel.getY(), 60,                 textHeight);
     ChannelText.setBounds    (ChannelLabel.getRight() - 2, midiNoteLabel.getY(), 30,                 textHeight);
-    ChannelSlider.setBounds  (ChannelText.getRight(),      midiNoteLabel.getY(), twoRowsWidth - 124, textHeight);
+    ChannelSlider.setBounds  (ChannelText.getRight(),      midiNoteLabel.getY(), juce::jmax (0, twoRowsWidth - 124), textHeight);
 
     InNoteSlider.setBounds    (border + 40, midiNoteSlider.getBottom() + gap,    twoRowsWidth + 10, buttonHeight);
     InNoteText.setBounds      (border,               InNoteSlider.getY() + 11,   40,                textHeight);
@@ -1054,7 +875,7 @@ void CallAppAudioProcessorEditor::resized()
     InChannelText.setBounds   (ChannelText.getX(),   InNoteText.getY(),          30,                textHeight);
     InChannelSlider.setBounds (ChannelSlider.getX(), InNoteSlider.getY(), ChannelSlider.getWidth(), buttonHeight);
 
-    Edit.setBounds          (contentWidth - border - rightButtonW, top,    rightButtonW, buttonHeight);
+    Edit.setBounds     (contentWidth - rightBorder - rightButtonW, top,    rightButtonW, buttonHeight);
     ToggleRows.setBounds    (Edit.getX(),       button2.getY(),            rightButtonW, buttonHeight);
     menu.setBounds          (Edit.getX(),       button3.getY(),            rightButtonW, buttonHeight);
     Info.setBounds          (Edit.getX(),       button4.getY(),            rightButtonW, buttonHeight);
@@ -1066,16 +887,104 @@ void CallAppAudioProcessorEditor::resized()
     lockedLabel.setBounds   (Edit.getX() - 56,  top + 2,                   50,           40);
     editLabel.setBounds     (Edit.getX() - 162, button4.getBottom() + 8,   152,          12);
     MidiSendLabel.setBounds (border - 5,        button4.getBottom() + 8,   80,           16);
-    messageLabel.setBounds  (border,            getHeight() - 50,          oneRowWidth,  44); // Fixed Y-position
-	// Keep the message visible above the keyboard.
-	const auto messageOverlap = getIOSKeyboardOverlap (messageLabel, 8);
-	if (messageOverlap > 0)
-		messageLabel.setTopLeftPosition (messageLabel.getX(), messageLabel.getY() - messageOverlap);
+    //  Use a dedicated narrow auxiliary layout in standalone only.
+    if (juce::JUCEApplicationBase::isStandaloneApp() && twoRowsWidth < 200)
+    {
+        const int fieldWidth = juce::jmin (80, oneRowWidth);
+	    const int labelWidth = oneRowWidth - fieldWidth;
+        ColorLabel.setBounds  (border, exitColor.getBottom() - 22,     labelWidth, textHeight);
+        ColorText.setBounds   (border + labelWidth, ColorLabel.getY(), fieldWidth, textHeight);
+        ColorSlider.setBounds (border, ColorLabel.getBottom() + gap,  oneRowWidth, textHeight);
+        TextColor.setBounds   (border, ColorSlider.getBottom() + gap, oneRowWidth, textHeight);
+        DummyLabel.setBounds  (TextColor.getX() + 120, TextColor.getY(), juce::jmax (0, TextColor.getWidth() - 120), textHeight);
+        colorRange.setBounds  (border, TextColor.getBottom() + 30, 60, 40);
+        RangeLabel.setBounds  (colorRange.getRight() + 4, colorRange.getY(), juce::jmax (0, oneRowWidth - 4), 40);
+
+        MidiSendLabel.setBounds  (border - 5, button4.getBottom() + 16,      80,         16);
+        midiNoteLabel.setBounds  (border,     exitMidi.getBottom() - 22,     labelWidth, textHeight);
+        midiNoteText.setBounds   (border + labelWidth, midiNoteLabel.getY(), fieldWidth, textHeight);
+        midiNoteSlider.setBounds (border,     midiNoteLabel.getBottom(),    oneRowWidth, textHeight);
+
+        ChannelLabel.setBounds  (border,     midiNoteSlider.getBottom() + gap, 60, textHeight);
+        ChannelText.setBounds   (ChannelLabel.getRight(), ChannelLabel.getY(), 30, textHeight);
+        ChannelSlider.setBounds (ChannelText.getRight(),  ChannelLabel.getY(),
+                                 juce::jmax (0, border + oneRowWidth - ChannelText.getRight()), textHeight);
+
+        InInfoLabel.setBounds  (border - 5, ChannelSlider.getBottom() + 40, oneRowWidth + 65, 32);
+        InNoteText.setBounds   (midiNoteText.getRight() - 40, InInfoLabel.getBottom(), 40, textHeight);
+        OffsetLabel.setBounds  (InNoteText.getX() - 50,       InNoteText.getY(),       70, textHeight);
+        InNoteSlider.setBounds (border,               InNoteText.getBottom(), oneRowWidth, textHeight);
+
+        InChannelLabel.setBounds  (border, InNoteSlider.getBottom() + gap,           60, textHeight);
+        InChannelText.setBounds   (InChannelLabel.getRight(), InChannelLabel.getY(), 30, textHeight);
+        InChannelSlider.setBounds (InChannelText.getRight(), InChannelLabel.getY(),
+                                   juce::jmax (0, border + oneRowWidth - InChannelText.getRight()), textHeight);
+
+        MidiThruLabel.setBounds (border, InChannelSlider.getBottom() + 14, juce::jmax (0, oneRowWidth - 50), 30);
+        MidiThru.setBounds      (MidiThruLabel.getRight(), MidiThruLabel.getY() - 7, 50, 30);
+    }
+    // Adjust the layout for narrow plugin windows.
+	if (! juce::JUCEApplicationBase::isStandaloneApp() && twoRowsWidth < 200)
+	{
+        const int channelLabelWidth = juce::jlimit (30, 60, 30 + (twoRowsWidth - 120) * 30 / 80);
+		ChannelLabel.setBounds  (midiNoteText.getRight() + 1, midiNoteLabel.getY(), channelLabelWidth,  textHeight);
+		ChannelText.setBounds   (ChannelLabel.getRight() - 2, ChannelLabel.getY(), 30,                  textHeight);
+		ChannelSlider.setBounds (ChannelText.getRight(), ChannelLabel.getY(), juce::jmax (0, border + oneRowWidth - ChannelText.getRight()), textHeight);
+		
+		InChannelLabel.setBounds  (ChannelLabel.getX(),  InNoteSlider.getY(), ChannelLabel.getWidth(),  buttonHeight);
+		InChannelText.setBounds   (ChannelText.getX(),   InNoteText.getY(),   30,                       textHeight);
+		InChannelSlider.setBounds (ChannelSlider.getX(), InNoteSlider.getY(), ChannelSlider.getWidth(), buttonHeight);
+
+		InInfoLabel.setBounds (border - 5,                InNoteSlider.getY() - 5,          oneRowWidth + 65, 16);
+		RangeLabel.setBounds  (colorRange.getRight() + 4, colorRange.getY(), juce::jmax (0, oneRowWidth - 4), 40);
+	}
+	if (! juce::JUCEApplicationBase::isStandaloneApp() && twoRowsWidth < 120)
+    { 
+        if (exitMidi.isVisible()) { editLabel.setTopLeftPosition (Edit.getRight() - editLabel.getWidth(), editLabel.getY()); }
+        ChannelLabel.setBounds    (midiNoteText.getRight() + 1, midiNoteLabel.getY(), 20,                       textHeight);
+        ChannelText.setBounds     (ChannelLabel.getRight() - 2, midiNoteLabel.getY(), 30,                       textHeight);
+        ChannelSlider.setBounds   (ChannelText.getRight(),      midiNoteLabel.getY(), 
+                                                 juce::jmax (0, border + oneRowWidth - ChannelText.getRight()), textHeight);
+        InChannelLabel.setBounds  (ChannelLabel.getX(),         InNoteSlider.getY(),  ChannelLabel.getWidth(),  buttonHeight);
+        InChannelText.setBounds   (ChannelText.getX(),          InNoteText.getY(),    30,                       textHeight);
+        InChannelSlider.setBounds (ChannelSlider.getX(),        InNoteSlider.getY(),  ChannelSlider.getWidth(), buttonHeight);
+        
+        constexpr int midiThruShift = 14;
+		MidiThru.     setTopLeftPosition (MidiThru.getX(),      MidiThru.getY()      + midiThruShift);
+		MidiThruLabel.setTopLeftPosition (MidiThruLabel.getX(), MidiThruLabel.getY() + midiThruShift);
+        
+        ChannelLabel.setText   ("C", juce::dontSendNotification);
+        InChannelLabel.setText ("C", juce::dontSendNotification);
+    } else {
+        ChannelLabel.setText   ("Channel", juce::dontSendNotification);
+        InChannelLabel.setText ("Channel", juce::dontSendNotification);
+    }
+    // Disable channel sliders when the usable travel becomes too short.
+	auto hasEnoughTravel = [] (juce::Slider& slider) {
+		const auto travel = slider.getPositionOfValue (slider.getMaximum()) - slider.getPositionOfValue (slider.getMinimum());
+		return travel >= 12.0f; };	
+	const bool channelsEnabled = hasEnoughTravel (ChannelSlider) && hasEnoughTravel (InChannelSlider);
+	for (auto* slider : { &ChannelSlider, &InChannelSlider }) {
+		slider->setEnabled (channelsEnabled);
+		if (channelsEnabled) slider->removeColour (juce::Slider::thumbColourId);
+		else slider->setColour (juce::Slider::thumbColourId, juce::Colour (0xFF69697F)); // dimgrey
+		slider->repaint();
+	}
+    messageLabel.setBounds (border, getHeight() - 50, oneRowWidth, 44); // Fixed Y-position
+	// Move the message above the keyboard only while editing text.
+	const bool textEditing = ColorText.hasKeyboardFocus (true)
+		                  || midiNoteText.hasKeyboardFocus (true)
+		                  || ChannelText.hasKeyboardFocus (true);
+	if (textEditing) {
+		const auto messageOverlap = getIOSKeyboardOverlap (messageLabel, 8);
+		if (messageOverlap > 0)
+			messageLabel.setTopLeftPosition (messageLabel.getX(), messageLabel.getY() - messageOverlap);
+	}
     
     constexpr int bottomPadding = 8;             // final (variable) vertical extent
 	auto baseContentBottom = button4.getBottom();
 	
-	if (colorRange.isVisible()) baseContentBottom = juce::jmax (baseContentBottom, colorRange.getBottom());
+	if (colorRange.isVisible()) baseContentBottom = juce::jmax (baseContentBottom, RangeLabel.getBottom());
 	if (MidiThru.isVisible())   baseContentBottom = juce::jmax (baseContentBottom, MidiThru.getBottom());
 	
 	baseContentHeight = baseContentBottom + bottomPadding;
@@ -1124,11 +1033,11 @@ void CallAppAudioProcessorEditor::scrollEditorAboveKeyboard (juce::TextEditor& e
         const auto maxScrollY =
             juce::jmax (0, safeThis->scrollContent.getHeight() - safeThis->scrollView.getHeight());
 
-        const auto newScrollY = editorOverlap > 0
-                ? juce::jlimit (0, maxScrollY, currentScrollY + editorOverlap)
-                : currentScrollY;
-
-        if (editorOverlap <= 0) return;
+        const auto editorTop = safeThis->scrollView.getLocalArea (safeEditor.getComponent(),
+                                                                   safeEditor->getLocalBounds()).getY();
+        const auto adjustment = editorTop < clearance ? editorTop - clearance : editorOverlap;
+        const auto newScrollY = juce::jlimit (0, maxScrollY, currentScrollY + adjustment);
+        if (newScrollY == currentScrollY) return;
 
         safeThis->scrollView.setViewPosition (0, newScrollY);
         safeThis->lastScrollY = newScrollY;
@@ -1150,8 +1059,6 @@ void CallAppAudioProcessorEditor::scheduleKeyboardReserveCheck()
             return;
         if (getIOSKeyboardOverlap (safeThis->scrollView, 0) == 0)
 		{
-			// The keyboard may have been dismissed without a focus change.
-			hideIOSMenuNative();
 			safeThis->keyboardScrollReserve = 0;
 			safeThis->lastAutoScrollEditor = nullptr;
 			safeThis->resized();
@@ -1187,8 +1094,9 @@ void CallAppAudioProcessorEditor::flashButton (juce::TextButton* button)
     }
     // Visual flash for MIDI or automation events
     button->setState (juce::TextButton::buttonDown);
-    juce::Timer::callAfterDelay (100, [this, button]
-    { button->setState (juce::TextButton::buttonNormal); } );
+	juce::Component::SafePointer<juce::TextButton> safeButton (button);
+	juce::Timer::callAfterDelay (100, [safeButton] {
+		if (safeButton != nullptr) safeButton->setState (juce::TextButton::buttonNormal); });
 }
 
 void CallAppAudioProcessorEditor::updateButtonState (juce::TextButton* button, bool flashState)
@@ -1483,13 +1391,15 @@ void CallAppAudioProcessorEditor::editButtonClicked()
 }
 
 void CallAppAudioProcessorEditor::showMessage (const juce::String& message, juce::Colour colour)
-{
+{   
     messageLabel.setText (message, juce::dontSendNotification);
     messageLabel.setColour (juce::Label::textColourId, colour);
     messageLabel.setVisible (true);
-    // Remove message after 3 seconds
-    juce::Timer::callAfterDelay (3000, [this]()
-    { messageLabel.setVisible (false); } );
+    const auto sequence = ++messageSequence; // Remove message after 3 seconds
+    juce::Component::SafePointer<CallAppAudioProcessorEditor> safeThis (this);
+    juce::Timer::callAfterDelay (3000, [safeThis, sequence] {
+        if (safeThis != nullptr && safeThis->messageSequence == sequence)
+            safeThis->messageLabel.setVisible (false); });
 }
 
 //==============================================================================
@@ -1835,7 +1745,12 @@ void CallAppAudioProcessorEditor::mouseUp (const juce::MouseEvent& e)
 
     if (auto* textEditor = dynamic_cast<juce::TextEditor*> (e.eventComponent))
 	{
-		const bool autoScrollScheduled = lastAutoScrollEditor.getComponent() != textEditor;
+		if (reopenIOSKeyboardIfDismissed (*textEditor))
+        {
+            scrollEditorAboveKeyboard (*textEditor);
+            return;
+        }
+	    const bool autoScrollScheduled = lastAutoScrollEditor.getComponent() != textEditor;
 		if (autoScrollScheduled)
 		{
 			lastAutoScrollEditor = textEditor;
@@ -1864,8 +1779,12 @@ void TextEditorPopup::mouseUp (const juce::MouseEvent& e)
 {
     if (auto* textEditor = dynamic_cast<juce::TextEditor*> (e.eventComponent))
     {
+        if (reopenIOSKeyboardIfDismissed (*textEditor))
+        {
+            scrollEditorAboveKeyboard (*textEditor);
+            return;
+        }
         const bool autoScrollScheduled = lastAutoScrollEditor != textEditor;
-
         if (autoScrollScheduled)
         {
             lastAutoScrollEditor = textEditor;
