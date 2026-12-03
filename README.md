@@ -1,6 +1,6 @@
 **URL Beamer** is an AUv3 plugin for iOS that launches other apps from within your audio host.
 
-It provides tappable buttons that trigger custom URL schemes – ideal for quick app switching during live performance or studio workflow. You can insert it as either an Audio Effect or an Instrument in hosts like [AUM](https://kymatica.com/apps/aum), then launch external apps with a single tap.
+It provides tappable buttons that trigger custom URL schemes – ideal for quick app switching during live performance or studio workflow. You can insert it as either an Audio Effect or an Instrument in hosts like [AUM](https://kymatica.com/apps/aum) or [Loopy Pro](https://loopypro.com), then launch external apps with a single tap.
 Optionally, each button can also send a MIDI note (on a chosen channel), letting you control other plugins or trigger global functions inside the host.
 
 Features  
@@ -24,7 +24,7 @@ URL Beamer does not play sound or process audio. It is a utility plugin intended
 - iOS 15+
 
 ## Build Instructions
-This plugin was developed using the [JUCE framework](https://juce.com) (v9.0.3), under the **GNU General Public License (GPLv3)**.
+This plugin was developed using the [JUCE framework](https://juce.com) (v9.0.6), under the **GNU General Public License (GPLv3)**.
 
 To build:  
 1 – Download and install the JUCE framework.  
